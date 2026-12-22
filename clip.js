@@ -44,5 +44,5 @@ export async function clip(cv,w,h,stream){
       const f=new VideoFrame(cv,{timestamp:Math.round(clock*1e6)});if(key){from=clock;open=true}ve.encode(f,{keyFrame:key||n%60===0});key=false;n++;f.close()},
     roll(){key=true},
     get seconds(){return clock-from},
-    async stop(){open=false;try{await ve.flush();if(ae?.state==='configured')await ae.flush()}catch(e){bad=bad||e}reader?.cancel().catch(()=>{});for(const e of[ve,ae])if(e&&e.state!=='closed')e.close();if(!video.list.length)throw bad||Error('nothing was filmed');if(audio&&!audio.desc&&audio.codec!=='opus')audio=null;return new Blob(mp4(video,audio),{type:'video/mp4'})}};
+    async stop(){open=false;try{await ve.flush();if(ae?.state==='configured')await ae.flush()}catch(e){bad=bad||e}reader?.cancel().catch(()=>{});for(const e of[ve,ae])if(e&&e.state!=='closed')e.close();if(!video.list.length)throw bad||Error('nada foi gravado');if(audio&&!audio.desc&&audio.codec!=='opus')audio=null;return new Blob(mp4(video,audio),{type:'video/mp4'})}};
 }

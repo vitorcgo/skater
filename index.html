@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Low Sun</title>
-<meta name="claude:search" content="Low Sun, a playable downhill longboard ride on a coast road at golden hour. Steer, throw hand-down slides through the bends and ride into the sun. Runs in the browser with WebGPU.">
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Low Sun</title>
+<meta name="claude:search" content="Low Sun, um jogo de longboard downhill numa estrada costeira ao pôr do sol. Vire, faça slides com a mão no chão nas curvas e desça rumo ao sol. Roda no navegador com WebGPU.">
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0a0d12;overflow:hidden;color:#fff7e8;font-family:"SF Pro Display",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
 canvas{display:block;width:100vw;height:100vh;touch-action:none}
@@ -37,16 +37,16 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 @media(prefers-reduced-motion:reduce){#load *,#l_sun::before{animation:none!important}}
 </style></head>
 <body><canvas id="c"></canvas><div id="veil"></div>
-<div id="speed" class="hud"><span id="mph">0</span><small>mph</small></div><div id="points" class="hud"><span id="x"></span><span id="pts">0</span></div><div id="sl" class="hud"><span id="slm"></span></div>
+<div id="speed" class="hud"><span id="mph">0</span><small>km/h</small></div><div id="points" class="hud"><span id="x"></span><span id="pts">0</span></div><div id="sl" class="hud"><span id="slm"></span></div>
 <div id="map" class="hud"></div>
-<div id="clock" class="hud off"><b>0.0</b><span></span></div>
+<div id="clock" class="hud off"><b>0,0</b><span></span></div>
 <!-- the letters stand here unseen from the start, or the first word of a ride costs a picture while they are made -->
-<div id="pop" class="hud"><b>Hold space, Sharp bend, +0123456789</b><span>to slide through the bend, Close pass, Past Nico</span></div>
-<div id="end" class="hud off"><b id="e_who"></b><span id="e_by"></span><div id="e_sums"><div><b id="e_t"></b><span id="e_t_"></span></div><div><b id="e_a"></b><span id="e_a_"></span></div><div><b id="e_b"></b><span id="e_b_"></span></div></div><p id="e_go"><kbd>space</kbd> <span id="e_do"></span><span id="e_next" hidden> &nbsp; <kbd>N</kbd> <span id="e_nx"></span></span></p></div>
-<div id="tip" class="hud off"><h1>Low Sun</h1><p>Beat Nico to the bottom</p><p id="roads" hidden></p><p><kbd>←</kbd> <kbd>→</kbd> steer &nbsp; hold <kbd>↑</kbd> to tuck &nbsp; <kbd>space</kbd> slide: tap to tighten your line, hold to slow down</p><p class="more"><kbd>R</kbd> start over &nbsp; <kbd>C</kbd> film a clip &nbsp; <span id="hx" hidden><kbd>X</kbd> HDR &nbsp; </span><kbd>H</kbd> hide this</p></div>
-<div id="card" hidden><span id="cardt"></span><button id="save">Save</button><button id="shut">Close</button></div>
-<div id="hold" hidden><b>Paused</b><span>any key goes on</span></div>
-<pre id="fps" hidden></pre><div id="msg" role="status">Loading</div>
+<div id="pop" class="hud"><b>Segure ↑ espaço, Curva fechada, Próxima, +0123456789</b><span>para fazer a curva de slide, Passou perto, Passou o Nico, rápido</span></div>
+<div id="end" class="hud off"><b id="e_who"></b><span id="e_by"></span><div id="e_sums"><div><b id="e_t"></b><span id="e_t_"></span></div><div><b id="e_a"></b><span id="e_a_"></span></div><div><b id="e_b"></b><span id="e_b_"></span></div></div><p id="e_go"><kbd>espaço</kbd> <span id="e_do"></span><span id="e_next" hidden> &nbsp; <kbd>N</kbd> <span id="e_nx"></span></span></p></div>
+<div id="tip" class="hud off"><h1>Low Sun</h1><p>Chegue lá embaixo antes do Nico</p><p id="roads" hidden></p><p><kbd>←</kbd> <kbd>→</kbd> virar &nbsp; segure <kbd>↑</kbd> para agachar &nbsp; <kbd>espaço</kbd> slide: toque para fechar a curva, segure para frear</p><p class="more"><kbd>R</kbd> recomeçar &nbsp; <kbd>C</kbd> gravar um clipe &nbsp; <span id="hx" hidden><kbd>X</kbd> HDR &nbsp; </span><kbd>H</kbd> esconder isto</p></div>
+<div id="card" hidden><span id="cardt"></span><button id="save">Salvar</button><button id="shut">Fechar</button></div>
+<div id="hold" hidden><b>Pausado</b><span>qualquer tecla continua</span></div>
+<pre id="fps" hidden></pre><div id="msg" role="status">Carregando</div>
 <div id="load" hidden aria-hidden="true">
 <svg id="l_cloud" viewBox="0 0 1600 300" preserveAspectRatio="none"><defs><linearGradient id="lg_c" x2="0" y2="1"><stop stop-color="#8fa0b8" stop-opacity=".75"/><stop offset="1" stop-color="#ffd7a0"/></linearGradient><filter id="lf_c" x="-10%" y="-60%" width="120%" height="220%"><feGaussianBlur stdDeviation="7 2.6"/></filter></defs><g fill="url(#lg_c)" filter="url(#lf_c)" opacity=".8"><path d="M560 92q90-22 190-14t170-8q80 4 150 16-120 14-250 10t-260-4z"/><path d="M980 170q80-18 170-10t210-4q70 2 110 12-130 12-240 8t-250-6z"/><path d="M180 206q90-16 180-8t150 4q-90 14-180 10t-150-6z"/><path d="M1180 62q70-12 140-4t160 2q-90 12-160 8t-140-6z"/><path d="M640 232q70-10 130-4t120 0q-70 9-130 7t-120-3z"/></g></svg>
 <div id="l_sun"></div>
@@ -59,9 +59,9 @@ canvas{display:block;width:100vw;height:100vh;touch-action:none}
 <path d="M-11-11L0-23-15-29" stroke="#141a2a" stroke-width="7.4"/><path d="M13-11L13-28-14-30" stroke="#1d2740" stroke-width="7.8"/><path d="M-12-11h6M12-11h7" stroke="#e8dcc8" stroke-width="3.6"/>
 <path d="M-14-32Q0-43 14-41" stroke="#c9502f" stroke-width="12.5"/><path d="M-13-37Q0-48 15-46" stroke="#ffbd78" stroke-width="1.6"/><path d="M12-41Q2-36-9-36" stroke="#8c3322" stroke-width="5"/><circle cx="-10" cy="-36" r="2.8" fill="#1a141a"/>
 <path d="M14-46Q17-56 26-54 34-51 33-43 27-38 19-40z" fill="#f1e6d2" stroke="#f1e6d2" stroke-width="1"/><path d="M27-50q6 2 6 7-4 2-8 1z" fill="#20242e"/></g></svg>
-<div id="l_name"><b>Low Sun</b><span>Beat Nico to the bottom</span></div>
-<div id="l_text"><b><span id="l_n">0</span><small>%</small></b><span id="l_what">Loading</span><span id="l_touch">Touch the sides to steer, the middle to slide</span></div>
-<p id="l_keys"><kbd>←</kbd> <kbd>→</kbd> steer &nbsp; <kbd>↑</kbd> tuck &nbsp; <kbd>space</kbd> slide</p>
+<div id="l_name"><b>Low Sun</b><span>Chegue lá embaixo antes do Nico</span></div>
+<div id="l_text"><b><span id="l_n">0</span><small>%</small></b><span id="l_what">Carregando</span><span id="l_touch">Toque nos lados para virar, no meio para o slide</span></div>
+<p id="l_keys"><kbd>←</kbd> <kbd>→</kbd> virar &nbsp; <kbd>↑</kbd> agachar &nbsp; <kbd>espaço</kbd> slide</p>
 </div>
 <script src="loading.js"></script>
 <script type="module" src="main.js"></script></body></html>

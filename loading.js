@@ -3,7 +3,7 @@
 (()=>{
   const $=id=>document.getElementById(id),msg=$('msg'),box=$('load'),svg=$('l_hill'),rider=$('l_rider'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   // what comes after the download has no percentage of its own: each step gets its share of the last stretch
-  const DOWN=.88,AFTER={'Setting the road':.91,'Preparing the picture':.95,'Warming up':.99};
+  const DOWN=.88,AFTER={'Montando a estrada':.91,'Preparando a imagem':.95,'Aquecendo':.99};
   let W,H,D,line,len=1,goal=0,at=0,last=0;
   // the hill: how high it stands at x. on a narrow screen it falls less, so that it never gets too steep to ride
   const hill=x=>{const u=x/W;return H*.86-D*(1-Math.pow(Math.max(0,u),.86))+D*.035*Math.sin(u*9+.6)};

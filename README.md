@@ -25,8 +25,10 @@ Roda direto no navegador com **WebGPU**, em JavaScript puro: sem bibliotecas, se
 
 ### Pistas
 
-1. **The coast**: a estrada da costa, onde todos começam.
-2. **The canyon**: três hairpins e um desfiladeiro. Abre depois de vencer o Nico na costa.
+1. **A costa**: a estrada da costa, onde todos começam.
+2. **O cânion**: três hairpins e um desfiladeiro. Abre depois de vencer o Nico na costa.
+
+Com as duas abertas, escolha na tela inicial com `1` ou `2`, ou clicando no nome. A página recarrega para trocar de pista.
 
 Para abrir uma pista direto, use `?run=coast` ou `?run=canyon` no fim do endereço. Recordes e pistas abertas ficam no `localStorage` do navegador.
 

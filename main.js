@@ -15,7 +15,7 @@ import {Cage,Shirt} from './cloth.js';
 import {Soft,SOFT} from './light.js';
 import {chosen} from './roads.js';
 // the road: the one the address names, else the one picked last (roads.js)
-const Q=new URLSearchParams(location.search.slice(1)+'&'+location.hash.slice(1)),ROAD=/^[a-z]+$/.test(Q.get('run')||'')?Q.get('run'):chosen();if(ROAD!==RUN.name){use((await import(`./run-${ROAD}.js`)).default);begin(RUN)}
+const Q=new URLSearchParams(location.hash.slice(1)+'&'+location.search.slice(1)),ROAD=/^[a-z]+$/.test(Q.get('run')||'')?Q.get('run'):chosen();if(ROAD!==RUN.name){use((await import(`./run-${ROAD}.js`)).default);begin(RUN)}
 const STEP=!!Q.get('step'),OFF=STEP||!!Q.get('off');for(const k in OPENING)if(Q.get('open_'+k))OPENING[k]=+Q.get('open_'+k);const Fall=Q.get('fall')==='old'?Points:Body;   // ?fall=old: the crash of points and rods, for comparison
 for(const n of[0,1,2])if(Q.get('cam')===String(n)||Q.has('cam'+n))HAND.k=n;   // ?cam=2, or #cam2 where nothing with = gets through
 const cv=document.getElementById('c'),say=(t,bad)=>{const e=document.getElementById('msg');if(e&&(bad||!e.classList.contains('bad'))){e.textContent=t;e.hidden=!t;if(bad)e.classList.add('bad')}};
@@ -30,27 +30,27 @@ const PACKED=true,TOTAL={"coast":82349951,"canyon":77550567}[RUN.name]||0;let st
 // what belongs to one place lies in a folder of its own
 const dirOf=n=>RUN.own?.test(n)?RUN.dir:'assets/';
 const bytes=async n=>{for(let t=1;;t++){const ac=new AbortController();let clock,got=0;const wait=()=>{clearTimeout(clock);clock=setTimeout(()=>ac.abort(),2e4)};
-    try{wait();const r=await fetch(n.includes('/')?n:dirOf(n)+n,{signal:ac.signal,cache:t>1?'reload':'default'});if(!r.ok)throw new Error('answer '+r.status);const parts=[],R=r.body.getReader();for(;;){const{done,value}=await R.read();if(done)break;wait();parts.push(value);got+=value.length;progress(value.length)}
+    try{wait();const r=await fetch(n.includes('/')?n:dirOf(n)+n,{signal:ac.signal,cache:t>1?'reload':'default'});if(!r.ok)throw new Error('resposta '+r.status);const parts=[],R=r.body.getReader();for(;;){const{done,value}=await R.read();if(done)break;wait();parts.push(value);got+=value.length;progress(value.length)}
       const o=new Uint8Array(got);let at=0;for(const p of parts){o.set(p,at);at+=p.length}return o}
-    catch(e){progress(-got);console.warn(n,'try',t,e);if(t>2)throw new Error(`"${n}" did not arrive after three tries. Please check the connection and reload the page.`);await new Promise(f=>setTimeout(f,700*t))}finally{clearTimeout(clock)}}};
+    catch(e){progress(-got);console.warn(n,'try',t,e);if(t>2)throw new Error(`"${n}" não chegou depois de três tentativas. Verifique a conexão e recarregue a página.`);await new Promise(f=>setTimeout(f,700*t))}finally{clearTimeout(clock)}}};
 // the big files are published as pictures whose pixels are the bytes: three to a pixel, row by row, in one or more parts (pack.sh writes them and sets PACKED). they are unpacked here without a canvas
 const pixels=async n=>{const d=dirOf(n+'.bin'),J=await(pixels[d]||(pixels[d]=load(d+'packed.json','json'))),{size,w,parts}=J[n],o=new Uint8Array(size),row=w*3+1;
   await Promise.all(parts.map(async([h,at],i)=>{const f=await bytes(`${d}${n}_${i}.png`),V=new DataView(f.buffer),idat=[];for(let p=8;p<f.length;){const l=V.getUint32(p);if(V.getUint32(p+4)===0x49444154)idat.push(f.subarray(p+8,p+8+l));p+=l+12}
     const R=new Blob(idat).stream().pipeThrough(new DecompressionStream('deflate')).getReader();let q=0;for(;;){const{done,value:v}=await R.read();if(done)break;
-      for(let k=0;k<v.length;){const c=q%row;if(!c){if(v[k])throw new Error(n+' is packed the wrong way');k++;q++;continue}const m=Math.min(row-c,v.length-k),to=at+Math.floor(q/row)*(row-1)+c-1;if(to<size)o.set(v.subarray(k,k+Math.min(m,size-to)),to);k+=m;q+=m}}
-    if(q!==h*row)throw new Error(`${n}_${i}.png is not complete`)}));if(J[n].plan)unpack(o,J[n].plan);return o.buffer};
+      for(let k=0;k<v.length;){const c=q%row;if(!c){if(v[k])throw new Error(n+' está compactado do jeito errado');k++;q++;continue}const m=Math.min(row-c,v.length-k),to=at+Math.floor(q/row)*(row-1)+c-1;if(to<size)o.set(v.subarray(k,k+Math.min(m,size-to)),to);k+=m;q+=m}}
+    if(q!==h*row)throw new Error(`${n}_${i}.png está incompleto`)}));if(J[n].plan)unpack(o,J[n].plan);return o.buffer};
 const load=async(n,k)=>{if(PACKED&&k==='arrayBuffer')return pixels(n.replace('.bin',''));const b=await bytes(n);return k==='json'?JSON.parse(new TextDecoder().decode(b)):k==='blob'?new Blob([b],{type:/png$/.test(n)?'image/png':/webp$/.test(n)?'image/webp':'image/jpeg'}):b.buffer};
 
 async function boot(){
-  if(!navigator.gpu)throw new Error('This needs a browser with WebGPU, such as a current Chrome.');
-  const ad=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});if(!ad)throw new Error('No graphics adapter found.');
+  if(!navigator.gpu)throw new Error('O jogo precisa de um navegador com WebGPU, como um Chrome atual.');
+  const ad=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});if(!ad)throw new Error('Nenhuma placa de vídeo compatível foi encontrada.');
   const ts=ad.features.has('timestamp-query'),r11=ad.features.has('rg11b10ufloat-renderable'),D=await ad.requestDevice({requiredFeatures:[...(ts?['timestamp-query']:[]),...(r11?['rg11b10ufloat-renderable']:[])],requiredLimits:{maxStorageBuffersPerShaderStage:Math.min(10,ad.limits.maxStorageBuffersPerShaderStage),maxTextureArrayLayers:Math.min(1024,ad.limits.maxTextureArrayLayers)}});
-  const ai=ad.info||{},who=`${ai.vendor||''} ${ai.architecture||''} ${ai.description||''}, ${navigator.userAgent.replace(/^.*?(Chrome\/[\d.]+|Version\/[\d.]+|Firefox\/[\d.]+).*$/,'$1')}`;let nbad=0;const bad=t=>{console.error(t);window.GPUERR=(window.GPUERR||'')+t+'\n';if(++nbad<=4)say(`The graphics card reported a problem (${who}):\n\n${window.GPUERR.slice(0,2400)}`,1)};D.lost.then(i=>{if(i.reason!=='destroyed')bad('The connection to the graphics card was lost: '+i.message)});D.addEventListener('uncapturederror',e=>bad(e.error.message));
+  const ai=ad.info||{},who=`${ai.vendor||''} ${ai.architecture||''} ${ai.description||''}, ${navigator.userAgent.replace(/^.*?(Chrome\/[\d.]+|Version\/[\d.]+|Firefox\/[\d.]+).*$/,'$1')}`;let nbad=0;const bad=t=>{console.error(t);window.GPUERR=(window.GPUERR||'')+t+'\n';if(++nbad<=4)say(`A placa de vídeo relatou um problema (${who}):\n\n${window.GPUERR.slice(0,2400)}`,1)};D.lost.then(i=>{if(i.reason!=='destroyed')bad('A conexão com a placa de vídeo foi perdida: '+i.message)});D.addEventListener('uncapturederror',e=>bad(e.error.message));
   // ---------- sizes: the picture is drawn at RW x RH and shown at the canvas size
   let CW,CH,RW,RH,S=null,prev=null;
   const buf=(a,usage)=>{const b=D.createBuffer({size:Math.ceil(a.byteLength/4)*4,usage:usage|BU.COPY_DST,mappedAtCreation:true});new Uint8Array(b.getMappedRange()).set(new Uint8Array(a.buffer,a.byteOffset,a.byteLength));b.unmap();return b};
   // ---------- everything on disk
-  phase('Loading the rider');
+  phase('Carregando o skatista');
   const [LJ,H,raw,WJ,WB,PJ,PB]=await Promise.all([load('probes.json','json'),load('rider.json','json'),load('rider.bin','arrayBuffer'),load('world.json','json'),load('world.bin','arrayBuffer'),load('props.json','json'),load('props.bin','arrayBuffer')]);
   const M=H.meta,{NV,ncl,NB,NF,KP,KL,KW}=M,NC=M.clip,get=n=>{const h=H[n],T={float32:Float32Array,uint8:Uint8Array,int8:Int8Array,uint32:Uint32Array,int32:Int32Array}[h.type];return new T(raw,h.off,h.len/T.BYTES_PER_ELEMENT)};
   // ---------- rider buffers
@@ -84,7 +84,7 @@ async function boot(){
   const mipP={};async function tex(names,srgb,pre=false){const im=await Promise.all(names.map(n=>img(n,pre))),{width:w,height:h}=im[0],f=srgb?'rgba8unorm-srgb':'rgba8unorm',l=Math.floor(Math.log2(w))+1,t=D.createTexture({size:[w,h,im.length],format:f,mipLevelCount:l,usage:TU.TEXTURE_BINDING|TU.COPY_DST|TU.RENDER_ATTACHMENT});
     const p=mipP[f]||(mipP[f]=D.createRenderPipeline({layout:'auto',vertex:{module:mipM},fragment:{module:mipM,targets:[{format:f}]},primitive:{topology:'triangle-list'}})),e=D.createCommandEncoder();
     im.forEach((b,z)=>{D.queue.copyExternalImageToTexture({source:b},{texture:t,origin:[0,0,z],premultipliedAlpha:pre},[w,h]);for(let i=1;i<l;i++){const v=m=>t.createView({dimension:'2d',baseMipLevel:m,mipLevelCount:1,baseArrayLayer:z,arrayLayerCount:1}),r=e.beginRenderPass({colorAttachments:[{view:v(i),loadOp:'clear',storeOp:'store'}]});r.setPipeline(p);r.setBindGroup(0,D.createBindGroup({layout:p.getBindGroupLayout(0),entries:[{binding:0,resource:v(i-1)},{binding:1,resource:sL}]}));r.draw(3);r.end()}});D.queue.submit([e.finish()]);return t}
-  phase('Loading the road');const seq=(p,n)=>Array.from({length:n},(_,i)=>`${p}_${i}.jpg`),nP=PJ._layers.length,nC=PJ._big.length,GL=['worn_asphalt','dry_ground_rocks','cliff_side','withered_grass','rock_face_03','rocks_ground_02','asphalt_01'];
+  phase('Carregando a estrada');const seq=(p,n)=>Array.from({length:n},(_,i)=>`${p}_${i}.jpg`),nP=PJ._layers.length,nC=PJ._big.length,GL=['worn_asphalt','dry_ground_rocks','cliff_side','withered_grass','rock_face_03','rocks_ground_02','asphalt_01'];
   const nS=RUN.sheets||PJ._sheets,[tTree,tTreeN,tArt,tG,tGN,tSky,tCl,tClN,tProp,tPropN]=await Promise.all([tex(Array.from({length:nS},(_,i)=>`ta_${i}.webp`),1),tex(seq('tn',nS)),tex(['print','denim_s','denim_c','canvas_s','canvas_c','arm_s','arm_c'].map((n,i)=>n+(i?'.jpg':'.png')),0,true),tex(GL.map(n=>n+'_d.jpg'),1),tex([...GL.map(n=>n+'_n.jpg'),'waves.png','shore.png']),tex(['sky.jpg']),tex(seq('cd',nC),1),tex(seq('cn',nC)),tex(seq('pd',nP),1),tex(seq('pn',nP))]);
   const e9=(o,w,h,n,dim)=>{const t=D.createTexture({size:[w,h,n],format:'rgb9e5ufloat',usage:TU.TEXTURE_BINDING|TU.COPY_DST});D.queue.writeTexture({texture:t},new Uint8Array(WB,o,w*h*n*4),{bytesPerRow:w*4,rowsPerImage:h},[w,h,n]);return t.createView({dimension:dim})};
   const skyT=e9(WJ.sky.off,WJ.sky.w,WJ.sky.h,1,'2d'),envT=e9(WJ.env.off,WJ.env.w,WJ.env.h*6,WJ.env.layers/6,'2d-array');
@@ -92,7 +92,7 @@ async function boot(){
   // ---------- the still world
   // what a falling body can run into beside the road: trunks, poles, boulders as upright cylinders [x, y, radius, top]
   WJ.things=[];for(const[k,[r,h,w]]of Object.entries({tree1:[.34,6],tree2:[.34,5],tree3:[.4,2],tree4:[.22,7],tree5:[.4,9],fir1:[.24,14],fir2:[.27,17],pole:[.15,8],signL:[.07,2.6,.55],signR:[.07,2.6,.55],chevL:[.07,1.5,.42],chevR:[.07,1.5,.42],boulA:[.72,.8],boulB:[.95,1.35],blockA:[.62,.75],blockB:[.8,1.1],blockC:[.62,.75],blockD:[.8,1.1]})){const q=WJ.inst[k];if(!q)continue;const f=new Float32Array(WB,q.off,q.n*7);for(let i=0;i<q.n;i++){const[x,y,z,c]=f.subarray(i*7,i*7+4);if(r*c>.12||r===.07)WJ.things.push([x,y,r*c,z+h*c,(w||r)*c,k])}}
-  stage='';say('Setting the road');mark('Setting the road');const sun=WJ.sun,path=new Path(),world=[],see=new See(D,BU),pts=(b,m)=>new Float32Array(b,m.off,m.n*10);
+  stage='';say('Montando a estrada');mark('Montando a estrada');const sun=WJ.sun,path=new Path(),world=[],see=new See(D,BU),pts=(b,m)=>new Float32Array(b,m.off,m.n*10);
   // earth and gravel spill over the rim of the asphalt in tongues, instead of ending along a ruler-straight line. the first points of the ground are moved for it, a few centimetres high and never as far as the wheels may go
   const tongue=(()=>{const h=x=>{const k=Math.sin(x*127.1)*43758.5453;return k-Math.floor(k)},n1=x=>{const i=Math.floor(x),f=x-i;return mix(h(i),h(i+1),f*f*(3-2*f))};return(s,sg)=>{const q=sg*37,n=.62*n1(s*.31+q)+.38*n1(s*.93+q*2),t=sst(.36,.78,n);return[.03+.34*t,.012+.050*t*n1(s*1.31+q*3)]}})(); // how far one reaches at a place, and how high it is
   {
@@ -182,7 +182,7 @@ async function boot(){
   let kS,kN;const cp=(c,l,set)=>jobs.push(D.createComputePipelineAsync({layout:'auto',compute:{module:mod(c,l)}}).then(set));cp(SKIN,'skin',p=>kS=p);cp(NORM,'normals',p=>kN=p);
   const eye=[0,1].map(()=>T(1,1,hdrF)),pbgl=D.createBindGroupLayout({entries:[{binding:0,visibility:VF,buffer:{}},{binding:1,visibility:VF,sampler:{}},tx(2),tx(3),tx(4),tx(5,{sampleType:'depth'}),tx(6)]}),X={},T0=T(1,1,hdrF);
   const pp=(k,f,vs='vs',as=k)=>jobs.push(D.createRenderPipelineAsync({layout:pl(pbgl),vertex:{module:pM,entryPoint:vs},fragment:{module:pM,entryPoint:k,targets:[{format:f}]},primitive:{topology:'triangle-list'}}).then(p=>X[as]=p));
-  for(const k of['taa','tile','near','blur','blur2'])pp(k,hdrF);pp('low',hdrF);jobs.push(D.createRenderPipelineAsync({layout:pl(pbgl),vertex:{module:pM,entryPoint:'vs'},fragment:{module:pM,entryPoint:'both',targets:[{format:hdrF}]},primitive:{topology:'triangle-list'},depthStencil:ds('always')}).then(p=>X.both=p));pp('down',glowF);pp('up',glowF);pp('comp',fmt,'vsC');if(bright())pp('comp',hdrF,'vsC','compH');pp('adapt',hdrF);say('Preparing the picture');mark('Preparing the picture');await Promise.all(jobs);
+  for(const k of['taa','tile','near','blur','blur2'])pp(k,hdrF);pp('low',hdrF);jobs.push(D.createRenderPipelineAsync({layout:pl(pbgl),vertex:{module:pM,entryPoint:'vs'},fragment:{module:pM,entryPoint:'both',targets:[{format:hdrF}]},primitive:{topology:'triangle-list'},depthStencil:ds('always')}).then(p=>X.both=p));pp('down',glowF);pp('up',glowF);pp('comp',fmt,'vsC');if(bright())pp('comp',hdrF,'vsC','compH');pp('adapt',hdrF);say('Preparando a imagem');mark('Preparando a imagem');await Promise.all(jobs);
   const res=b=>({buffer:b}),[[bS,bN],[bSM,bNM]]=[[dynB,pos,nor,prt],[dynM,posM,norM,prtM]].map(([dy,pos,nor,prt])=>[[0,1].map(k=>D.createBindGroup({layout:kS.getBindGroupLayout(0),entries:[skU,B.rest,B.bw,B.bP,B.bL,B.mL,dy,pos[k],prt].map((b,i)=>({binding:i,resource:res(b)}))})),[0,1].map(k=>D.createBindGroup({layout:kN.getBindGroupLayout(0),entries:[pos[k],B.off,B.adj,nor].map((b,i)=>({binding:i,resource:res(b)}))}))]);
   // everything that depends on the picture size: drawn at RW x RH, shown at CW x CH
   function setSize(cw,ch,sc){CW=cv.width=cw;CH=cv.height=ch;RW=Math.max(64,Math.round(cw*sc));RH=Math.max(64,Math.round(ch*sc));if(S)for(const t of S.all)t.destroy();

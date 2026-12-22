@@ -1,5 +1,5 @@
 // The roads, in the order they open. Every new player begins on the first, and beating Nico on one opens the next. name: its run file (run-<name>.js). word: how the page calls it
-export const ROADS=[{name:'coast',word:'the coast'},{name:'canyon',word:'the canyon'}];
+export const ROADS=[{name:'coast',word:'a costa'},{name:'canyon',word:'o cânion'}];
 // what the browser keeps of a road (told in play.js): every road its own
 export const keyOf=n=>'low-sun-best-2'+(n==='coast'?'':'-'+n);
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},PICK='low-sun-road';
