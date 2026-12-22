@@ -67,6 +67,7 @@ Observações:
 |---|---|
 | `index.html` | página, estilos e interface (velocidade, pontos, mapa, placar) |
 | `main.js` | carrega os arquivos e desenha cada quadro com WebGPU |
+| `loading.js` | tela de carregamento: o skatista desce a encosta conforme o progresso |
 | `shaders.js` | shaders WGSL: skatista, mundo, partículas e pós-processamento |
 | `play.js` | teclado, toque, gamepad, ritmo dos quadros, textos e gravação |
 | `game.js` | física do skate, câmera, carros, pontos e o rival |
